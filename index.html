@@ -1,90 +1,1180 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Coming Soon ;D</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Farawell Gift</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: #000;
     }
-
     body {
-      min-height: 100vh;
-      min-height: 100dvh;
-      background-color: #ffffff;
-      color: #18181b;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: transparent;
+      -webkit-text-size-adjust: 100%;
+    }
+    #ar-scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+    }
+    body.ar-triggered .mindar-ui-scanning {
+      display: none !important;
+    }
+    #status-msg {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top, 16px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1001;
+      background: rgba(220, 38, 38, 0.94);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: clamp(0.8125rem, 0.75rem + 0.35vw, 0.9375rem);
+      line-height: 1.45;
+      display: none;
+      max-width: min(calc(100dvw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), 480px);
       text-align: center;
-      -webkit-font-smoothing: antialiased;
+      overflow-wrap: break-word;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
-
-    .message {
-      font-size: clamp(1.125rem, 3.5vw, 1.65rem);
-      font-weight: 500;
-      line-height: 1.6;
-      letter-spacing: -0.015em;
-      max-width: 36ch;
+    #scan-hint {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 999;
+      pointer-events: none;
+      width: max-content;
+      max-width: calc(100dvw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.94);
+      font-size: clamp(0.75rem, 0.7rem + 0.35vw, 0.875rem);
+      line-height: 1.35;
+      letter-spacing: 0.01em;
+      text-align: center;
+      text-wrap: balance;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    #scan-hint.is-hidden {
       opacity: 0;
-      animation:
-        fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards,
-        gentleFloat 4s ease-in-out 0.8s infinite;
+      transform: translate(-50%, calc(-50% + 8px));
     }
-
-    .code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      color: #71717a;
-      font-weight: 600;
-    }
-
-    .wink {
-      display: inline-block;
-      transition: transform 0.25s ease;
-    }
-
-    .message:hover .wink {
-      transform: rotate(12deg) scale(1.15);
-    }
-
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(12px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes gentleFloat {
-      0%, 100% {
-        transform: translateY(0);
-      }
-      50% {
-        transform: translateY(-5px);
-      }
-    }
-
     @media (prefers-reduced-motion: reduce) {
-      .message {
-        opacity: 1;
-        animation: none;
+      #scan-hint {
+        transition: none;
       }
+    }
+    #debug-panel {
+      display: none;
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top, 10px));
+      left: max(10px, env(safe-area-inset-left, 10px));
+      right: max(10px, env(safe-area-inset-right, 10px));
+      z-index: 1002;
+      max-height: 36dvh;
+      overflow-y: auto;
+      background: rgba(10, 15, 28, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    #debug-panel.is-open {
+      display: block;
+    }
+    #debug-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    #debug-actions {
+      display: flex;
+      gap: 6px;
+    }
+    #debug-actions button {
+      background: rgba(51, 65, 85, 0.9);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    #debug-log {
+      white-space: pre-wrap;
+      word-break: break-word;
     }
   </style>
 </head>
 <body>
-  <main>
-    <p class="message">
-      <span class="code">404:</span> Cool stuff not found (yet). Check back soon <span class="wink">;D</span>
-    </p>
-  </main>
+
+  <div id="status-msg" role="alert" aria-live="assertive"></div>
+  <div id="scan-hint">arahkan kamera ke ilustrasi kamu (keychain / sticker)</div>
+  <div id="debug-panel" aria-label="Mobile Debug Console">
+    <div id="debug-header">
+      <span id="debug-meta">DEBUG</span>
+      <div id="debug-actions">
+        <button type="button" id="debug-clear">Clear</button>
+        <button type="button" id="debug-toggle">Hide</button>
+      </div>
+    </div>
+    <div id="debug-log"></div>
+  </div>
+
+  <a-scene
+    id="ar-scene"
+    mindar-image="imageTargetSrc: ./assets/targets.mind; missTolerance: 25; filterMinCF: 0.0005; filterBeta: 0.01; uiScanning: yes; uiLoading: yes;"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false"
+  >
+    <a-assets id="ar-assets"></a-assets>
+    <a-camera id="ar-camera" position="0 0 0" look-controls="enabled: false"></a-camera>
+    <!-- Panggung 3D di world-space: mengikuti posisi 3D target & paralaks giroskop -->
+    <a-entity id="bubble-stage" position="0 0 -1100" visible="false"></a-entity>
+  </a-scene>
+
+  <script>
+    // =========================================================
+    // KONFIGURASI TARGET, POPUP_ITEMS (TEKS + GAMBAR), & WAVE BURST
+    // =========================================================
+    // Jumlah target di dalam ./assets/targets.mind (4 gambar: agil.png, arya.png, banyu.png, image-test-09.jpg -> targetIndex 0..3).
+    const TARGET_COUNT = 4;
+
+    // Palet warna bubble teks (Putih, Tosca, Hitam)
+    const TEXT_THEMES = [
+      { bg: "#FFFFFF", color: "#111111" },
+      { bg: "#14B8A6", color: "#FFFFFF" },
+      { bg: "#111111", color: "#FFFFFF" }
+    ];
+
+    // Daftar gambar terkompresi (.webp) di ./assets/photo-compressed/
+    const PHOTO_FILES = [
+      "20260728_150508.webp",
+      "20260728_150511.webp",
+      "20260728_150513.webp",
+      "20261020_150740.webp",
+      "20261020_150811.webp",
+      "20261020_150821.webp",
+      "20261020_150924.webp",
+      "20261113_130713.webp",
+      "20261113_130802.webp",
+      "20261113_130840.webp",
+      "IMG_20260221_090434.webp",
+      "IMG_20260221_131052.webp",
+      "IMG_20260221_134240.webp",
+      "IMG_20260314_144312.webp",
+      "IMG_20260716_153919.webp",
+      "IMG_20260716_154225.webp",
+      "IMG_20260716_154931.webp",
+      "IMG_20261109_164444.webp",
+      "IMG_20261128_160518.webp",
+      "IMG_20261128_160558.webp",
+      "IMG_20261128_161717.webp",
+      "IMG_20261205_123305.webp",
+      "IMG20260221085400.webp",
+      "IMG20260221085759.webp",
+      "IMG20260221090034.webp",
+      "IMG20260221090035.webp",
+      "IMG20260221090037.webp",
+      "IMG20260221090551.webp",
+      "IMG20260221090624.webp",
+      "IMG20260221090947.webp",
+      "IMG20260221091608.webp",
+      "IMG-20260223-WA0058.webp",
+      "IMG-20260223-WA0061.webp",
+      "IMG-20260223-WA0064.webp",
+      "IMG-20260223-WA0067.webp",
+      "IMG-20260223-WA0070.webp",
+      "IMG-20260223-WA0073.webp",
+      "IMG-20260223-WA0076.webp",
+      "IMG-20260414-WA0014.webp",
+      "IMG-20260414-WA0015.webp",
+      "IMG-20260414-WA0016.webp",
+      "IMG20260622133048.webp",
+      "IMG20260702112842.webp",
+      "IMG20260702113027.webp",
+      "IMG20260702113302.webp",
+      "IMG20260702113449.webp",
+      "IMG20260704172105.webp",
+      "IMG20260704172109.webp",
+      "IMG-20260820-WA0020.webp",
+      "IMG20261106133644.webp",
+      "IMG20261107205005.webp",
+      "vlcsnap-2026-12-06-14h59m14s352.webp"
+    ];
+
+    // Gabungan konfigurasi pop-up teks & gambar (path relatif ./assets/... aman untuk GitHub Pages).
+    // Item type: 'text' tambahan akan dimuat otomatis dari ./assets/greetings.json ke array ini.
+    const POPUP_ITEMS = [
+      // Fallback teks awal sebelum ./assets/greetings.json selesai dimuat
+      { type: 'text', text: '"suwun wes gelem direpoti, sukses terus rek!"', bg: '#FFFFFF', color: '#111111', _isFallback: true },
+      { type: 'text', text: '"terus berenang 🐟🐠🐡"', author: 'Azura', bg: '#14B8A6', color: '#FFFFFF', _isFallback: true },
+      { type: 'text', text: '"menyala abangku 🔥🔥🔥"', bg: '#111111', color: '#FFFFFF', _isFallback: true },
+      // Item gambar pop-up dari ./assets/photo-compressed/
+      ...PHOTO_FILES.map((name) => ({
+        type: 'image',
+        src: `./assets/photo-compressed/${name}`,
+        scaleWidth: 0.78
+      }))
+    ];
+
+    // 2 gelombang (wave burst) x 3 slot (total 6 entitas aktif bersamaan) dengan sebaran V-shape & kedalaman 3D
+    // vDir: arah sebaran V-shape (-1 kiri, 0 tengah, +1 kanan)
+    const POPUP_SLOTS = [
+      // Wave 1 (3 item mencuat bersamaan)
+      { wave: 0, vDir: -1.0, yBias: -0.05, zDepth:  0.34, phaseOffset: 0.03, yawBase:  0.20, pitchBase:  0.05, swayDir:  1 },
+      { wave: 0, vDir:  1.0, yBias:  0.14, zDepth: -0.18, phaseOffset: 0.06, yawBase: -0.22, pitchBase: -0.05, swayDir: -1 },
+      { wave: 0, vDir: -0.15, yBias: 0.32, zDepth:  0.12, phaseOffset: 0.09, yawBase:  0.10, pitchBase:  0.06, swayDir:  1 },
+      // Wave 2 (3 item susulan untuk looping kontinu)
+      { wave: 1, vDir:  0.95, yBias: -0.04, zDepth:  0.40, phaseOffset: 0.53, yawBase: -0.18, pitchBase:  0.05, swayDir: -1 },
+      { wave: 1, vDir: -0.95, yBias:  0.16, zDepth: -0.26, phaseOffset: 0.56, yawBase:  0.22, pitchBase: -0.06, swayDir:  1 },
+      { wave: 1, vDir:  0.18, yBias:  0.34, zDepth:  0.18, phaseOffset: 0.59, yawBase: -0.12, pitchBase:  0.04, swayDir: -1 }
+    ];
+
+    const DEFAULT_STAGE_Z = -1150;
+    const CYCLE_DURATION = 6.2;           // Durasi (detik) satu siklus melayang naik
+    const ENTRY_FADE_SEC = 0.32;          // Pop-in serentak saat pertama kali targetFound
+    const STAGE_FADEOUT_SEC = 0.55;       // Durasi fade-out halus seluruh pop-up setelah grace period habis
+    const TARGET_LOST_GRACE_MS = 3500;    // Grace period (debounce) 3.5 detik sebelum pop-up mulai fade-out
+    const ANIM_RESET_THRESHOLD_MS = 1500; // Jangan reset startTime jika target baru hilang < 1.5 detik
+    const CANVAS_WIDTH = 1024;
+    const CANVAS_HEIGHT = 380;
+    const TEXT_ASPECT = CANVAS_HEIGHT / CANVAS_WIDTH;
+    // =========================================================
+
+    const statusMsg = document.getElementById('status-msg');
+    const scanHint = document.getElementById('scan-hint');
+    const debugPanel = document.getElementById('debug-panel');
+    const debugMeta = document.getElementById('debug-meta');
+    const debugLog = document.getElementById('debug-log');
+    const isDebugMode = new URLSearchParams(window.location.search).get('debug') === '1';
+
+    let hasError = false;
+    let hasTriggered = false;
+    let isTargetVisible = false;
+    let isFadingOut = false;
+    let fadeOutStartTime = 0;
+    let activeTargetIndex = null;
+    let startTime = 0;
+    let lostTimeoutId = null;
+    let lastLostAt = 0;
+
+    // Panel debug di layar HP (aktif hanya jika URL menggunakan ?debug=1)
+    function dlog(level, msg) {
+      if (!isDebugMode || !debugLog) return;
+      const t = new Date().toLocaleTimeString('id-ID', { hour12: false });
+      debugLog.textContent += `[${t}] [${level}] ${msg}\n`;
+      debugPanel.scrollTop = debugPanel.scrollHeight;
+    }
+
+    function updateDebugMeta() {
+      if (!isDebugMode || !debugMeta) return;
+      const secure = window.isSecureContext ? 'HTTPS/OK' : 'INSECURE!';
+      const state = isFadingOut
+        ? 'FADEOUT'
+        : (hasTriggered ? (lostTimeoutId !== null ? 'GRACE-3.5S' : '3D-TRACK') : 'WAITING');
+      debugMeta.textContent = `${window.innerWidth}x${window.innerHeight} | ${secure} | ${state}`;
+    }
+
+    if (isDebugMode && debugPanel) {
+      debugPanel.classList.add('is-open');
+      updateDebugMeta();
+      document.getElementById('debug-clear')?.addEventListener('click', () => {
+        debugLog.textContent = '';
+      });
+      document.getElementById('debug-toggle')?.addEventListener('click', (e) => {
+        const hidden = debugLog.style.display === 'none';
+        debugLog.style.display = hidden ? 'block' : 'none';
+        e.currentTarget.textContent = hidden ? 'Hide' : 'Show';
+      });
+
+      const origWarn = console.warn.bind(console);
+      const origErr = console.error.bind(console);
+      console.warn = (...args) => {
+        dlog('WARN', args.map(String).join(' '));
+        origWarn(...args);
+      };
+      console.error = (...args) => {
+        dlog('ERR', args.map(String).join(' '));
+        origErr(...args);
+      };
+      window.addEventListener('error', (ev) => {
+        dlog('WIN_ERR', ev.message || 'Unknown error');
+      });
+      window.addEventListener('unhandledrejection', (ev) => {
+        dlog('PROMISE_ERR', ev.reason?.message || String(ev.reason));
+      });
+      dlog('INFO', `Init (${window.location.href})`);
+    }
+
+    function showError(msg) {
+      hasError = true;
+      statusMsg.textContent = msg;
+      statusMsg.style.display = 'block';
+      dlog('UI_ERR', msg);
+    }
+
+    window.addEventListener('resize', updateDebugMeta);
+    window.addEventListener('orientationchange', updateDebugMeta);
+
+    // Sensor giroskop/orientasi HP untuk paralaks 3D nyata saat HP digerakkan
+    const gyro = {
+      active: false,
+      baseBeta: null,
+      baseGamma: null,
+      targetYaw: 0,
+      targetPitch: 0,
+      smoothYaw: 0,
+      smoothPitch: 0,
+    };
+
+    function handleDeviceOrientation(ev) {
+      if (typeof ev.beta !== 'number' || typeof ev.gamma !== 'number') return;
+      if (gyro.baseBeta === null) {
+        gyro.baseBeta = ev.beta;
+        gyro.baseGamma = ev.gamma;
+      }
+      gyro.active = true;
+      const dGamma = Math.max(-35, Math.min(35, ev.gamma - gyro.baseGamma));
+      const dBeta = Math.max(-35, Math.min(35, ev.beta - gyro.baseBeta));
+      gyro.targetYaw = -(dGamma * Math.PI) / 180 * 0.55;
+      gyro.targetPitch = -(dBeta * Math.PI) / 180 * 0.40;
+    }
+
+    function setupGyroscope() {
+      if (typeof window.DeviceOrientationEvent === 'undefined') return;
+      if (typeof window.DeviceOrientationEvent.requestPermission === 'function') {
+        const req = () => {
+          window.DeviceOrientationEvent.requestPermission()
+            .then((res) => {
+              if (res === 'granted') {
+                window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
+                dlog('INFO', 'Gyroscope iOS aktif');
+              }
+            })
+            .catch(() => {});
+          window.removeEventListener('touchend', req);
+        };
+        window.addEventListener('touchend', req, { passive: true, once: true });
+      } else {
+        window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
+      }
+    }
+    setupGyroscope();
+
+    // Validasi awal protokol HTTP dan integritas file biner .mind
+    async function validateTargetFile() {
+      if (window.location.protocol === 'file:') {
+        showError('Jangan buka via file://. Jalankan local HTTP server (misal: npx serve . -p 8000) lalu buka http://localhost:8000');
+        return;
+      }
+
+      try {
+        const res = await fetch('./assets/targets.mind', { cache: 'no-cache' });
+        if (!res.ok) {
+          showError(`File ./assets/targets.mind gagal dimuat (HTTP ${res.status}). Pastikan file ada di folder assets/.`);
+          return;
+        }
+
+        const buf = await res.arrayBuffer();
+        if (buf.byteLength < 16) {
+          showError('File ./assets/targets.mind kosong atau terlalu kecil untuk file target MindAR.');
+          return;
+        }
+
+        const bytes = new Uint8Array(buf.slice(0, 16));
+        const isJpeg = bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF;
+        const isPng = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47;
+        const isUtf8Corrupted = bytes[0] === 0xEF && bytes[1] === 0xBF && bytes[2] === 0xBD;
+        const isValidMsgPackMap = (bytes[0] & 0xF0) === 0x80 || bytes[0] === 0xDE || bytes[0] === 0xDF;
+
+        if (isJpeg || isPng) {
+          showError('File ./assets/targets.mind adalah file gambar yang di-rename, bukan hasil compile MindAR. Compile dulu lewat MindAR Image Target Compiler.');
+          return;
+        }
+        if (isUtf8Corrupted) {
+          showError('File ./assets/targets.mind rusak akibat konversi encoding teks UTF-8 (karakter U+FFFD). Export ulang file biner .mind dari MindAR Image Target Compiler.');
+          return;
+        }
+        if (!isValidMsgPackMap) {
+          showError('Format biner ./assets/targets.mind tidak valid (bukan header MessagePack MindAR). Compile ulang melalui MindAR Image Target Compiler.');
+        }
+      } catch (err) {
+        showError('Gagal memeriksa ./assets/targets.mind: ' + err.message);
+      }
+    }
+    validateTargetFile();
+
+    // =========================================================
+    // PENGELOLAAN POPUP_ITEMS (TEKS + GAMBAR) & PRELOAD <a-assets>
+    // =========================================================
+    const sceneEl = document.getElementById('ar-scene');
+    const assetsEl = document.getElementById('ar-assets');
+    const cameraEl = document.getElementById('ar-camera');
+    const bubbleStage = document.getElementById('bubble-stage');
+
+    const imageRegistry = new Map(); // src -> { imgEl, loaded, aspect, texture }
+    let loadedImageCount = 0;
+
+    function preloadImageItem(item, assetIdx) {
+      if (imageRegistry.has(item.src)) return imageRegistry.get(item.src);
+
+      const imgEl = document.createElement('img');
+      imgEl.id = `popup-img-${assetIdx}`;
+      imgEl.crossOrigin = 'anonymous';
+      imgEl.alt = '';
+      imgEl.src = item.src;
+      assetsEl.appendChild(imgEl);
+
+      const record = {
+        id: imgEl.id,
+        imgEl,
+        loaded: false,
+        aspect: 0.75, // rasio sementara sebelum load selesai; diperbarui otomatis dari naturalHeight / naturalWidth
+        texture: null
+      };
+
+      const onLoaded = () => {
+        if (imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+          record.loaded = true;
+          record.aspect = imgEl.naturalHeight / imgEl.naturalWidth;
+          loadedImageCount++;
+          if (record.texture) {
+            record.texture.needsUpdate = true;
+          }
+          // Perbarui tinggi <a-plane> secara otomatis bila sedang memakai gambar ini
+          popupPlanes.forEach((plane) => {
+            if (plane.dataset.itemSrc === item.src) {
+              const scaleW = Number(plane.dataset.scaleWidth || item.scaleWidth || 0.78);
+              plane.dataset.aspect = String(record.aspect);
+              plane.setAttribute('width', String(scaleW));
+              plane.setAttribute('height', String(scaleW * record.aspect));
+            }
+          });
+        }
+      };
+
+      imgEl.addEventListener('load', onLoaded);
+      imgEl.addEventListener('error', () => {
+        console.warn(`Gagal memuat gambar pop-up: ${item.src}`);
+      });
+      if (imgEl.complete && imgEl.naturalWidth > 0) {
+        onLoaded();
+      }
+
+      imageRegistry.set(item.src, record);
+      return record;
+    }
+
+    // Preload seluruh item type: 'image' ke dalam <a-assets>
+    let imgAssetCounter = 0;
+    POPUP_ITEMS.forEach((item) => {
+      if (item.type === 'image') {
+        preloadImageItem(item, imgAssetCounter++);
+      }
+    });
+
+    function normalizeTextItem(entry, idx) {
+      const theme = TEXT_THEMES[idx % TEXT_THEMES.length];
+      if (typeof entry === 'string') {
+        const match = entry.match(/^(.*)\s+-([^-]+)$/);
+        return {
+          type: 'text',
+          text: match ? match[1].trim() : entry.trim(),
+          author: match ? match[2].trim() : '',
+          bg: theme.bg,
+          color: theme.color
+        };
+      }
+      const rawMsg = String(entry?.message ?? entry?.text ?? '').trim();
+      const author = String(entry?.author || '').trim();
+      const quoted = rawMsg.startsWith('"') && rawMsg.endsWith('"') ? rawMsg : `"${rawMsg}"`;
+      return {
+        type: 'text',
+        text: quoted,
+        author,
+        bg: entry?.bg || theme.bg,
+        color: entry?.color || theme.color
+      };
+    }
+
+    // Deck terpisah untuk teks & gambar agar tiap wave burst selalu ramai memadukan ucapan dan foto
+    let textDeck = [];
+    let imageDeck = [];
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function refillDecks() {
+      const textIndices = [];
+      const imageIndices = [];
+      POPUP_ITEMS.forEach((item, idx) => {
+        if (item.type === 'text') {
+          textIndices.push(idx);
+        } else if (item.type === 'image') {
+          imageIndices.push(idx);
+        }
+      });
+      textDeck = shuffleArray(textIndices);
+      imageDeck = shuffleArray(imageIndices);
+    }
+
+    function isPopupItemReady(idx) {
+      const item = POPUP_ITEMS[idx];
+      if (!item) return false;
+      if (item.type === 'text') return Boolean(item.text);
+      const rec = imageRegistry.get(item.src);
+      return Boolean(rec && rec.loaded);
+    }
+
+    function drawFromDeck(deckRef, isText, excludeSet) {
+      if (deckRef.length === 0) {
+        const fresh = [];
+        POPUP_ITEMS.forEach((item, idx) => {
+          if ((isText && item.type === 'text') || (!isText && item.type === 'image')) {
+            fresh.push(idx);
+          }
+        });
+        deckRef.push(...shuffleArray(fresh));
+      }
+      // Cari item yang sudah siap tampil dan belum dipakai slot lain
+      const pos = deckRef.findIndex((idx) => !excludeSet.has(idx) && isPopupItemReady(idx));
+      if (pos !== -1) {
+        const [picked] = deckRef.splice(pos, 1);
+        return picked;
+      }
+      const anyReady = deckRef.findIndex((idx) => isPopupItemReady(idx));
+      if (anyReady !== -1) {
+        const [picked] = deckRef.splice(anyReady, 1);
+        return picked;
+      }
+      return -1;
+    }
+
+    // Pilih item random dari POPUP_ITEMS (kombinasi seimbang antara type: 'text' dan type: 'image')
+    function drawRandomPopupIndex(slotIdx, excludeSet = new Set()) {
+      const preferImage = slotIdx % 2 === 1 ? Math.random() < 0.72 : Math.random() < 0.45;
+      const primaryDeck = preferImage ? imageDeck : textDeck;
+      const fallbackDeck = preferImage ? textDeck : imageDeck;
+
+      let picked = drawFromDeck(primaryDeck, !preferImage, excludeSet);
+      if (picked === -1) {
+        picked = drawFromDeck(fallbackDeck, preferImage, excludeSet);
+      }
+      return picked !== -1 ? picked : 0;
+    }
+
+    // Muat daftar ucapan dari ./assets/greetings.json lalu gabungkan ke POPUP_ITEMS
+    async function loadGreetings() {
+      if (window.location.protocol === 'file:') return;
+      try {
+        const res = await fetch('./assets/greetings.json', { cache: 'no-cache' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error('Format JSON harus berupa array tidak kosong');
+        }
+        // Hapus fallback teks awal lalu tambahkan seluruh ucapan dari JSON sebagai type: 'text'
+        for (let i = POPUP_ITEMS.length - 1; i >= 0; i--) {
+          if (POPUP_ITEMS[i]._isFallback) POPUP_ITEMS.splice(i, 1);
+        }
+        data.forEach((entry, idx) => {
+          const item = normalizeTextItem(entry, idx);
+          if (item.text && item.text !== '""') {
+            POPUP_ITEMS.push(item);
+          }
+        });
+        refillDecks();
+        dlog('INFO', `POPUP_ITEMS siap: ${data.length} teks + ${PHOTO_FILES.length} gambar`);
+        if (hasTriggered) {
+          assignRandomItemsToStage();
+        }
+      } catch (err) {
+        console.warn('Gagal memuat ./assets/greetings.json:', err.message);
+      }
+    }
+
+    // =========================================================
+    // GENERATOR TEKSTUR TEKS (CANVAS) & TEKSTUR GAMBAR (<a-assets>)
+    // =========================================================
+    function wrapLines(ctx, text, maxWidth) {
+      const words = text.split(/\s+/).filter(Boolean);
+      const lines = [];
+      let current = '';
+
+      for (const word of words) {
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function createBubbleCanvas(item) {
+      const canvas = document.createElement('canvas');
+      canvas.width = CANVAS_WIDTH;
+      canvas.height = CANVAS_HEIGHT;
+      const ctx = canvas.getContext('2d');
+
+      const quoteText = item.text || '';
+      const authorText = item.author ? `-${item.author}` : '';
+      const bgColor = item.bg || '#FFFFFF';
+      const textColor = item.color || '#111111';
+
+      const maxTextWidth = canvas.width - 176;
+      let fontSize = 36;
+      let lines = [];
+
+      for (const candidateSize of [36, 32, 28, 25]) {
+        fontSize = candidateSize;
+        ctx.font = `700 ${fontSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        lines = wrapLines(ctx, quoteText, maxTextWidth);
+        if (lines.length <= 3) break;
+      }
+
+      const authorFontSize = Math.max(22, Math.round(fontSize * 0.78));
+      const lineHeight = Math.round(fontSize * 1.28);
+      const authorBlockHeight = authorText ? Math.round(authorFontSize * 1.45) : 0;
+
+      ctx.font = `600 ${authorFontSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      const authorWidth = authorText ? ctx.measureText(authorText).width : 0;
+
+      ctx.font = `700 ${fontSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      const longestQuoteWidth = lines.reduce((max, line) => Math.max(max, ctx.measureText(line).width), 0);
+      const contentWidth = Math.max(longestQuoteWidth, authorWidth + 48);
+
+      const paddingX = 64;
+      const paddingY = 28;
+      const boxW = Math.min(canvas.width - 48, Math.max(420, contentWidth + paddingX * 2));
+      const boxH = Math.min(
+        canvas.height - 56,
+        Math.max(132, lines.length * lineHeight + authorBlockHeight + paddingY * 2)
+      );
+      const boxX = (canvas.width - boxW) / 2;
+      const boxY = Math.max(20, (canvas.height - 34 - boxH) / 2);
+      const radius = 34;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.34)';
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 10;
+
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.moveTo(boxX + radius, boxY);
+      ctx.lineTo(boxX + boxW - radius, boxY);
+      ctx.quadraticCurveTo(boxX + boxW, boxY, boxX + boxW, boxY + radius);
+      ctx.lineTo(boxX + boxW, boxY + boxH - radius);
+      ctx.quadraticCurveTo(boxX + boxW, boxY + boxH, boxX + boxW - radius, boxY + boxH);
+      ctx.lineTo(boxX + radius, boxY + boxH);
+      ctx.quadraticCurveTo(boxX, boxY + boxH, boxX, boxY + boxH - radius);
+      ctx.lineTo(boxX, boxY + radius);
+      ctx.quadraticCurveTo(boxX, boxY, boxX + radius, boxY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(canvas.width / 2 - 20, boxY + boxH - 2);
+      ctx.lineTo(canvas.width / 2, boxY + boxH + 22);
+      ctx.lineTo(canvas.width / 2 + 20, boxY + boxH - 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      const textLeftX = boxX + paddingX;
+      const textRightX = boxX + boxW - paddingX;
+      const firstLineY = boxY + paddingY + lineHeight * 0.5;
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 ${fontSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, textLeftX, firstLineY + idx * lineHeight);
+      });
+
+      // Nama pemberi ucapan di bawah ucapan, menjorok ke kanan
+      if (authorText) {
+        const authorY = firstLineY + (lines.length - 1) * lineHeight + Math.round(authorFontSize * 1.25);
+        ctx.save();
+        ctx.globalAlpha = 0.84;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.font = `600 ${authorFontSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        ctx.fillText(authorText, textRightX, authorY);
+        ctx.restore();
+      }
+
+      return canvas;
+    }
+
+    const textTextureCache = new Map();
+    function getTextTexture(item) {
+      const key = `${item.text}|${item.author || ''}|${item.bg}|${item.color}`;
+      if (textTextureCache.has(key)) return textTextureCache.get(key);
+
+      const canvas = createBubbleCanvas(item);
+      const tex = new THREE.CanvasTexture(canvas);
+      if ('SRGBColorSpace' in THREE) {
+        tex.colorSpace = THREE.SRGBColorSpace;
+      } else if ('sRGBEncoding' in THREE) {
+        tex.encoding = THREE.sRGBEncoding;
+      }
+      tex.needsUpdate = true;
+      textTextureCache.set(key, tex);
+      return tex;
+    }
+
+    function getImageTexture(item) {
+      const rec = imageRegistry.get(item.src);
+      if (!rec) return null;
+      if (!rec.texture) {
+        const tex = new THREE.Texture(rec.imgEl);
+        if ('SRGBColorSpace' in THREE) {
+          tex.colorSpace = THREE.SRGBColorSpace;
+        } else if ('sRGBEncoding' in THREE) {
+          tex.encoding = THREE.sRGBEncoding;
+        }
+        tex.needsUpdate = true;
+        rec.texture = tex;
+      }
+      return rec.texture;
+    }
+
+    // Placeholder tekstur awal di <a-assets> agar shader flat memiliki map sejak frame 0
+    const placeholderCanvas = createBubbleCanvas(POPUP_ITEMS[0]);
+    const placeholderImg = document.createElement('img');
+    placeholderImg.id = 'bubble-placeholder';
+    placeholderImg.alt = '';
+    placeholderImg.src = placeholderCanvas.toDataURL('image/png');
+    assetsEl.appendChild(placeholderImg);
+
+    // Bangun 6 <a-plane> gabungan (bisa merender teks maupun gambar dalam satu loop animasi)
+    const popupPlanes = POPUP_SLOTS.map((slot, i) => {
+      const plane = document.createElement('a-plane');
+      plane.classList.add('floating-popup');
+      plane.dataset.slotIndex = String(i);
+      plane.dataset.cycleNum = '-1';
+      plane.dataset.zTilt = String((Math.random() * 2 - 1) * 0.14);
+      plane.setAttribute('position', '0 0 0');
+      plane.setAttribute('width', '1');
+      plane.setAttribute('height', String(TEXT_ASPECT));
+      plane.setAttribute(
+        'material',
+        'shader: flat; src: #bubble-placeholder; transparent: true; alphaTest: 0.01; depthWrite: false; side: double; opacity: 0'
+      );
+      bubbleStage.appendChild(plane);
+      return plane;
+    });
+
+    function applyPopupItemToPlane(plane, itemIdx) {
+      const item = POPUP_ITEMS[itemIdx];
+      const mesh = plane.getObject3D('mesh');
+      if (!item || !mesh || !mesh.material) return;
+
+      plane.dataset.itemIndex = String(itemIdx);
+      plane.dataset.itemType = item.type;
+      // Random Z-tilt segar tiap kali item baru muncul (-8° .. +8°)
+      plane.dataset.zTilt = String((Math.random() * 2 - 1) * 0.14);
+
+      if (item.type === 'image') {
+        const rec = imageRegistry.get(item.src);
+        const tex = getImageTexture(item);
+        const aspect = rec ? rec.aspect : 0.75;
+        const scaleW = Number(item.scaleWidth || 0.78);
+
+        plane.dataset.itemSrc = item.src;
+        plane.dataset.scaleWidth = String(scaleW);
+        plane.dataset.aspect = String(aspect);
+        // Hitung tinggi plane secara otomatis berdasarkan rasio asli gambar (naturalHeight / naturalWidth)
+        plane.setAttribute('width', String(scaleW));
+        plane.setAttribute('height', String(scaleW * aspect));
+
+        if (tex) {
+          mesh.material.map = tex;
+          mesh.material.transparent = true;
+          mesh.material.alphaTest = 0.01;
+          mesh.material.depthWrite = false;
+          mesh.material.side = THREE.DoubleSide;
+          mesh.material.needsUpdate = true;
+        }
+      } else {
+        const tex = getTextTexture(item);
+        plane.dataset.itemSrc = '';
+        plane.dataset.scaleWidth = '1';
+        plane.dataset.aspect = String(TEXT_ASPECT);
+        plane.setAttribute('width', '1');
+        plane.setAttribute('height', String(TEXT_ASPECT));
+
+        mesh.material.map = tex;
+        mesh.material.transparent = true;
+        mesh.material.alphaTest = 0.01;
+        mesh.material.depthWrite = false;
+        mesh.material.side = THREE.DoubleSide;
+        mesh.material.needsUpdate = true;
+      }
+    }
+
+    function assignRandomItemsToStage() {
+      const used = new Set();
+      popupPlanes.forEach((plane, slotIdx) => {
+        const picked = drawRandomPopupIndex(slotIdx, used);
+        used.add(picked);
+        plane.dataset.cycleNum = '-1';
+        applyPopupItemToPlane(plane, picked);
+      });
+    }
+
+    // State jangkar 3D yang di-lerp mulus (mengikuti posisi target di ruang 3D)
+    const anchorPos = new THREE.Vector3(0, -140, DEFAULT_STAGE_Z);
+    const desiredAnchorPos = new THREE.Vector3(0, -140, DEFAULT_STAGE_Z);
+    const tmpTargetPos = new THREE.Vector3();
+    const tmpTargetQuat = new THREE.Quaternion();
+    const tmpTargetScale = new THREE.Vector3();
+    const tmpTargetEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+    let anchorUnit = 320;
+    let desiredAnchorUnit = 320;
+    let stageTiltX = 0;
+    let stageTiltY = 0;
+
+    function readTargetPose(targetIdx) {
+      const targetEntity = document.getElementById(`target-${targetIdx}`);
+      if (!targetEntity) return false;
+      targetEntity.object3D.matrixWorld.decompose(tmpTargetPos, tmpTargetQuat, tmpTargetScale);
+      return (
+        Number.isFinite(tmpTargetPos.x) &&
+        Number.isFinite(tmpTargetPos.y) &&
+        Number.isFinite(tmpTargetPos.z) &&
+        tmpTargetPos.z < -40 &&
+        Number.isFinite(tmpTargetScale.x) &&
+        tmpTargetScale.x > 10
+      );
+    }
+
+    for (let t = 0; t < TARGET_COUNT; t++) {
+      const targetEntity = document.createElement('a-entity');
+      targetEntity.id = `target-${t}`;
+      targetEntity.setAttribute('mindar-image-target', `targetIndex: ${t}`);
+
+      targetEntity.addEventListener('targetFound', () => {
+        const now = performance.now();
+
+        // Batalkan timer grace period atau proses fade-out jika target kembali terdeteksi
+        const recoveredInGrace = lostTimeoutId !== null || isFadingOut;
+        if (lostTimeoutId !== null) {
+          clearTimeout(lostTimeoutId);
+          lostTimeoutId = null;
+        }
+        if (isFadingOut) {
+          isFadingOut = false;
+          fadeOutStartTime = 0;
+        }
+
+        const lostDuration = lastLostAt > 0 ? now - lastLostAt : 0;
+        const recentlyLost = recoveredInGrace || (lastLostAt > 0 && lostDuration < ANIM_RESET_THRESHOLD_MS);
+
+        isTargetVisible = true;
+        activeTargetIndex = t;
+        lastLostAt = 0;
+
+        if (!hasTriggered) {
+          hasTriggered = true;
+          document.body.classList.add('ar-triggered');
+          bubbleStage.setAttribute('visible', 'true');
+          bubbleStage.object3D.visible = true;
+          scanHint.classList.add('is-hidden');
+
+          gyro.baseBeta = null;
+          gyro.baseGamma = null;
+
+          if (readTargetPose(t)) {
+            anchorPos.copy(tmpTargetPos);
+            desiredAnchorPos.copy(tmpTargetPos);
+            anchorUnit = tmpTargetScale.x;
+            desiredAnchorUnit = tmpTargetScale.x;
+          }
+
+          if (recentlyLost && startTime > 0) {
+            dlog('AR', `targetFound (index ${t}) setelah hilang ${Math.round(lostDuration)}ms (< 1.5s) -> lanjut animasi tanpa reset`);
+          } else {
+            startTime = now;
+            assignRandomItemsToStage();
+            dlog('AR', `targetFound (index ${t}) -> panggung 3D aktif (loaded img: ${loadedImageCount}/${PHOTO_FILES.length})`);
+          }
+        } else if (recoveredInGrace) {
+          dlog('AR', `targetFound (index ${t}) dalam grace period ${TARGET_LOST_GRACE_MS}ms -> batal sembunyikan, lanjut animasi`);
+        } else {
+          dlog('AR', `targetFound ulang (index ${t}) -> sinkron posisi 3D`);
+        }
+        updateDebugMeta();
+      });
+
+      targetEntity.addEventListener('targetLost', () => {
+        if (activeTargetIndex !== t) return;
+
+        // Grace period (debounce) 3500ms; setelah habis, jalankan fade-out halus sebelum #scan-hint fade-in
+        if (lostTimeoutId !== null) {
+          clearTimeout(lostTimeoutId);
+        }
+        lostTimeoutId = setTimeout(() => {
+          lostTimeoutId = null;
+          if (activeTargetIndex === t && hasTriggered) {
+            isTargetVisible = false;
+            isFadingOut = true;
+            fadeOutStartTime = performance.now();
+            updateDebugMeta();
+            dlog('AR', `grace period ${TARGET_LOST_GRACE_MS}ms habis (index ${t}) -> pop-up mulai fade-out`);
+          }
+        }, TARGET_LOST_GRACE_MS);
+
+        updateDebugMeta();
+        dlog('AR', `targetLost sementara (index ${t}) -> menunggu grace period ${TARGET_LOST_GRACE_MS}ms`);
+      });
+
+      sceneEl.appendChild(targetEntity);
+    }
+
+    sceneEl.addEventListener('arReady', () => {
+      const loadingOverlay = document.querySelector('.mindar-ui-loading');
+      if (loadingOverlay) loadingOverlay.classList.add('hidden');
+      dlog('AR', 'arReady (MindAR siap melacak)');
+    });
+
+    sceneEl.addEventListener('arError', () => {
+      dlog('AR_ERR', 'arError dipicu oleh MindAR');
+      if (!hasError) {
+        showError('Kamera gagal diakses. Pastikan izin kamera aktif & buka langsung di Chrome atau Safari.');
+      }
+    });
+
+    function getFrustumAtDepth(depth) {
+      const d = Math.max(200, Math.abs(depth));
+      const threeCam = cameraEl?.getObject3D('camera');
+      const m = threeCam?.projectionMatrix?.elements;
+      if (m && Number.isFinite(m[0]) && Number.isFinite(m[5]) && Math.abs(m[0]) > 1e-4 && Math.abs(m[5]) > 1e-4) {
+        return {
+          halfW: d / Math.abs(m[0]),
+          halfH: d / Math.abs(m[5])
+        };
+      }
+      const aspect = (window.innerWidth || 390) / (window.innerHeight || 844);
+      const halfH = d * Math.tan((45 * Math.PI) / 360);
+      return { halfW: halfH * aspect, halfH };
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    // Easing pantulan kenyal (overshoot) saat bubble teks & gambar pop-up muncul
+    function easeOutBack(t) {
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    }
+
+    refillDecks();
+    loadGreetings();
+
+    // Satu loop animasi 60fps untuk seluruh item teks & gambar (wave burst, V-shape, easeOutBack, random Z-tilt, 3D depth)
+    function animatePopups(now) {
+      requestAnimationFrame(animatePopups);
+      if (!hasTriggered) return;
+
+      const elapsed = (now - startTime) / 1000;
+      const entryProgress = easeOutCubic(Math.min(1, elapsed / ENTRY_FADE_SEC));
+
+      // Hitung faktor fade-out serentak saat grace period 3500ms habis
+      let stageFadeFactor = 1;
+      if (isFadingOut) {
+        const fadeElapsed = (now - fadeOutStartTime) / 1000;
+        const fadeT = Math.min(1, fadeElapsed / STAGE_FADEOUT_SEC);
+        stageFadeFactor = Math.max(0, 1 - easeOutCubic(fadeT));
+
+        if (fadeT >= 1) {
+          isFadingOut = false;
+          fadeOutStartTime = 0;
+          hasTriggered = false;
+          lastLostAt = now;
+
+          bubbleStage.setAttribute('visible', 'false');
+          bubbleStage.object3D.visible = false;
+          popupPlanes.forEach((plane) => {
+            const mesh = plane.getObject3D('mesh');
+            if (mesh && mesh.material) mesh.material.opacity = 0;
+          });
+          document.body.classList.remove('ar-triggered');
+          // Fade-in halus tulisan "arahkan kamera ke ilustrasi kamu" setelah pop-up selesai fade-out
+          scanHint.classList.remove('is-hidden');
+
+          updateDebugMeta();
+          dlog('AR', 'fade-out pop-up selesai -> #scan-hint fade-in');
+          return;
+        }
+      }
+
+      gyro.smoothYaw += (gyro.targetYaw - gyro.smoothYaw) * 0.08;
+      gyro.smoothPitch += (gyro.targetPitch - gyro.smoothPitch) * 0.08;
+
+      let targetTiltX = gyro.active ? gyro.smoothPitch : Math.sin(elapsed * 0.55) * 0.08;
+      let targetTiltY = gyro.active ? gyro.smoothYaw : Math.cos(elapsed * 0.45) * 0.14;
+
+      if (isTargetVisible && activeTargetIndex !== null) {
+        // Selama tracking aktif maupun grace period 5000ms: ikuti pose target bila valid, atau tahan jangkar stabil
+        if (readTargetPose(activeTargetIndex)) {
+          desiredAnchorPos.copy(tmpTargetPos);
+          desiredAnchorUnit = tmpTargetScale.x;
+          tmpTargetEuler.setFromQuaternion(tmpTargetQuat, 'YXZ');
+          targetTiltY = Math.max(-0.35, Math.min(0.35, tmpTargetEuler.y * 0.45));
+          targetTiltX = Math.max(-0.22, Math.min(0.22, tmpTargetEuler.x * 0.30));
+          anchorPos.lerp(desiredAnchorPos, 0.18);
+          anchorUnit += (desiredAnchorUnit - anchorUnit) * 0.18;
+        } else {
+          // Selama grace period tanpa pose baru, tetap beri paralaks giroskop halus agar terasa hidup 3D
+          targetTiltX = gyro.active ? gyro.smoothPitch : stageTiltX;
+          targetTiltY = gyro.active ? gyro.smoothYaw : stageTiltY;
+        }
+      }
+
+      stageTiltX += (targetTiltX - stageTiltX) * 0.10;
+      stageTiltY += (targetTiltY - stageTiltY) * 0.10;
+
+      bubbleStage.object3D.position.copy(anchorPos);
+      bubbleStage.object3D.rotation.set(stageTiltX, stageTiltY, 0);
+
+      const { halfW, halfH } = getFrustumAtDepth(anchorPos.z);
+      const baseUnitW = Math.min(anchorUnit * 1.10, halfW * 1.44, halfH * 1.22);
+      const riseHeight = Math.min(Math.max(anchorUnit * 2.15, halfH * 1.25), halfH * 1.65);
+
+      const currentlyVisible = new Set();
+      popupPlanes.forEach((p) => {
+        if (p.dataset.itemIndex !== undefined) {
+          currentlyVisible.add(Number(p.dataset.itemIndex));
+        }
+      });
+
+      popupPlanes.forEach((plane, idx) => {
+        const cfg = POPUP_SLOTS[idx];
+        const mesh = plane.getObject3D('mesh');
+        if (!mesh) return;
+
+        const totalProgress = cfg.phaseOffset + elapsed / CYCLE_DURATION;
+        const cycleNum = Math.floor(totalProgress);
+        const progress = totalProgress - cycleNum;
+
+        if (plane.dataset.cycleNum !== String(cycleNum)) {
+          plane.dataset.cycleNum = String(cycleNum);
+          if (cycleNum > 0) {
+            const currentIdx = Number(plane.dataset.itemIndex);
+            currentlyVisible.delete(currentIdx);
+            const nextIdx = drawRandomPopupIndex(idx, currentlyVisible);
+            currentlyVisible.add(nextIdx);
+            applyPopupItemToPlane(plane, nextIdx);
+          } else if (plane.dataset.itemIndex !== undefined) {
+            applyPopupItemToPlane(plane, Number(plane.dataset.itemIndex));
+          }
+        }
+
+        const isImage = plane.dataset.itemType === 'image';
+        const scaleW = Number(plane.dataset.scaleWidth || 1);
+        const aspect = Number(plane.dataset.aspect || TEXT_ASPECT);
+
+        // Jaga tinggi foto portrait agar proporsional tanpa merusak rasio naturalHeight / naturalWidth
+        let itemScaleFactor = baseUnitW;
+        if (isImage) {
+          const renderedH = baseUnitW * scaleW * aspect;
+          const maxImgH = baseUnitW * 0.88;
+          if (renderedH > maxImgH) {
+            itemScaleFactor *= maxImgH / renderedH;
+          }
+        }
+        const renderedW = itemScaleFactor * scaleW;
+
+        // Sebaran V-shape: mulai rapat di titik tengah bawah lalu melebar membentuk huruf V saat naik
+        const vSpread = 0.18 + 0.82 * Math.pow(progress, 0.82);
+        const z =
+          cfg.zDepth * baseUnitW * 0.92 * vSpread +
+          Math.cos(progress * Math.PI * 2 + idx) * (baseUnitW * 0.09);
+
+        const itemFrustum = getFrustumAtDepth(anchorPos.z + z);
+        const safeHalfX = Math.max(12, itemFrustum.halfW - renderedW * 0.52);
+        const rawX =
+          cfg.vDir * safeHalfX * vSpread +
+          Math.sin(progress * Math.PI * 2.2 + idx * 1.3) * (baseUnitW * 0.08 * cfg.swayDir);
+        const x = Math.max(-safeHalfX, Math.min(safeHalfX, rawX));
+        const y = progress * riseHeight + cfg.yBias * riseHeight * 0.42;
+
+        // Pantulan kenyal easeOutBack saat pop-in (0..14% siklus) & fade-out halus di puncak (78..100%)
+        let cycleOpacity = 1;
+        let popScale = 1;
+        if (progress < 0.14) {
+          const p = progress / 0.14;
+          cycleOpacity = Math.min(1, p * 1.35);
+          popScale = 0.28 + 0.72 * easeOutBack(p);
+        } else if (progress > 0.78) {
+          cycleOpacity = (1 - progress) / 0.22;
+        }
+
+        const baseZTilt = Number(plane.dataset.zTilt || 0);
+        const rotY = cfg.yawBase * (1 - progress * 0.30) + Math.sin(elapsed * 1.35 + idx * 1.7) * 0.13;
+        const rotX = cfg.pitchBase + Math.cos(elapsed * 1.1 + idx * 1.1) * 0.055;
+        const rotZ = baseZTilt + Math.sin(elapsed * 1.2 + idx * 2.1) * 0.03;
+
+        const finalOpacity = Math.max(0, Math.min(1, cycleOpacity * entryProgress * stageFadeFactor));
+        const fadeShrink = 0.90 + 0.10 * stageFadeFactor;
+        const finalScale = Math.max(0.01, itemScaleFactor * popScale * (0.72 + 0.28 * entryProgress) * fadeShrink);
+
+        plane.object3D.position.set(x, y, z);
+        plane.object3D.rotation.set(rotX, rotY, rotZ);
+        plane.object3D.scale.set(finalScale, finalScale, 1);
+        plane.object3D.renderOrder = Math.round(1000 + z);
+        mesh.material.opacity = finalOpacity;
+      });
+    }
+
+    requestAnimationFrame(animatePopups);
+  </script>
 </body>
 </html>
