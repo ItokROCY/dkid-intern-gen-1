@@ -4,6 +4,9 @@
 
 go back <a href="https://itokrocy.github.io/dkid-intern-gen-1">here</a>
 
+---
 
-## Note 
 Anyway, if you found this repo from my github profile, this is an Augmented Reality farewell for the interns at DKID. Basically, whenever they point the AR camera at their custom illustrations or merch stickers, personalized messages and their photos pop up.
+
+## Demo
+![Video Demo](/assets/demo.gif)
